@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelance Hourly Rate Calculator - Free Tool</title>
+    <meta name="description" content="Free freelance hourly rate calculator. Calculate what you should actually charge as a freelancer based on expenses, taxes, and income goals.">
+    <meta name="keywords" content="freelance rate calculator, hourly rate calculator, freelancer calculator, self employment calculator">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-size: 2rem; margin-bottom: 10px; color: #1a1a1a; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 1.1rem; }
+        .calculator { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .field { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .hint { font-size: 0.85rem; color: #666; margin-bottom: 8px; }
+        input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; }
+        input:focus { outline: none; border-color: #2563eb; }
+        button { width: 100%; padding: 16px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #1d4ed8; }
+        .result { margin-top: 30px; padding: 20px; background: #f0f9ff; border-radius: 8px; text-align: center; display: none; }
+        .result h2 { color: #2563eb; font-size: 2.5rem; margin-bottom: 10px; }
+        .result p { color: #666; }
+        .breakdown { margin-top: 20px; text-align: left; }
+        .breakdown-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0; }
+        .pro-cta { margin-top: 30px; padding: 20px; background: #fef3c7; border-radius: 8px; text-align: center; }
+        .pro-cta h3 { color: #92400e; margin-bottom: 10px; }
+        .pro-cta a { display: inline-block; margin-top: 10px; padding: 12px 24px; background: #f59e0b; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; }
+        footer { text-align: center; margin-top: 40px; color: #999; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Freelance Hourly Rate Calculator</h1>
+        <p class="subtitle">Calculate what you should actually charge based on your expenses, taxes, and income goals.</p>
+        
+        <div class="calculator">
+            <div class="field">
+                <label>Desired Annual Take-Home Pay</label>
+                <div class="hint">What you want in your pocket after everything</div>
+                <input type="number" id="income" placeholder="80000" value="80000">
+            </div>
+            
+            <div class="field">
+                <label>Annual Business Expenses</label>
+                <div class="hint">Software, equipment, office, insurance, etc.</div>
+                <input type="number" id="expenses" placeholder="10000" value="10000">
+            </div>
+            
+            <div class="field">
+                <label>Billable Hours per Week</label>
+                <div class="hint">Actual client work (not admin, marketing, etc.)</div>
+                <input type="number" id="hours" placeholder="25" value="25">
+            </div>
+            
+            <div class="field">
+                <label>Weeks Off per Year</label>
+                <div class="hint">Vacation, sick days, holidays</div>
+                <input type="number" id="weeksOff" placeholder="4" value="4">
+            </div>
+            
+            <button onclick="calculate()">Calculate My Rate</button>
+            
+            <div class="result" id="result">
+                <h2 id="hourlyRate">$0/hr</h2>
+                <p>Your minimum hourly rate to hit your goals</p>
+                
+                <div class="breakdown">
+                    <div class="breakdown-row"><span>Desired take-home:</span><span id="b-income">$0</span></div>
+                    <div class="breakdown-row"><span>+ Self-employment tax (15.3%):</span><span id="b-setax">$0</span></div>
+                    <div class="breakdown-row"><span>+ Est. income tax (25%):</span><span id="b-itax">$0</span></div>
+                    <div class="breakdown-row"><span>+ Business expenses:</span><span id="b-exp">$0</span></div>
+                    <div class="breakdown-row"><strong>Total revenue needed:</strong><strong id="b-total">$0</strong></div>
+                    <div class="breakdown-row"><span>Billable hours/year:</span><span id="b-hours">0</span></div>
+                </div>
+            </div>
+            
+            <div class="pro-cta">
+                <h3>Want More Features?</h3>
+                <p>Save scenarios, compare client rates, export to PDF, annual projections</p>
+                <a href="https://hourly-rate-calculator.tp-business.workers.dev">Get Pro Calculator - $19</a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Free tool by <a href="https://github.com/tadaspi">tadaspi</a></p>
+        </footer>
+    </div>
+    
+    <script>
+        function calculate() {
+            const income = parseFloat(document.getElementById('income').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+            const hoursWeek = parseFloat(document.getElementById('hours').value) || 25;
+            const weeksOff = parseFloat(document.getElementById('weeksOff').value) || 4;
+            
+            const seTax = income * 0.153;
+            const incomeTax = income * 0.25;
+            const totalNeeded = income + seTax + incomeTax + expenses;
+            const workWeeks = 52 - weeksOff;
+            const annualHours = hoursWeek * workWeeks;
+            const hourlyRate = totalNeeded / annualHours;
+            
+            document.getElementById('hourlyRate').textContent = '$' + Math.ceil(hourlyRate) + '/hr';
+            document.getElementById('b-income').textContent = '$' + income.toLocaleString();
+            document.getElementById('b-setax').textContent = '$' + Math.round(seTax).toLocaleString();
+            document.getElementById('b-itax').textContent = '$' + Math.round(incomeTax).toLocaleString();
+            document.getElementById('b-exp').textContent = '$' + expenses.toLocaleString();
+            document.getElementById('b-total').textContent = '$' + Math.round(totalNeeded).toLocaleString();
+            document.getElementById('b-hours').textContent = annualHours;
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
